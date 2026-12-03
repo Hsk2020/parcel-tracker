@@ -62,7 +62,7 @@
        does ask for a phone number, and only in one case: if you choose APSRTC Cargo, because that carrier
        requires it. That number is kept in your own browser and is never sent to us or to our tracking
        provider. The tracking numbers you look up are also saved only in your browser. The site shows
-       advertising, and those ads use cookies set by Google.</p>
+       advertising, and those ads use cookies set by Google. The camera is used only if you tap scan, and no video ever leaves your device.</p>
 
     <h2>What we collect</h2>
     <ul>
@@ -80,6 +80,49 @@
     <p>Your saved parcel list, any APSRTC mobile number you entered, and any preference you set, live in your
        browser's local storage. Clearing your browser data removes them. We cannot see this list, and it is
        not uploaded anywhere.</p>
+
+    <h2>Camera and barcode scanning</h2>
+    <p>Our tracker can read the barcode on a parcel label so you do not have to type the number. This is
+       entirely optional - typing always works, and the camera is never opened unless you tap the scan
+       button yourself.</p>
+    <ul>
+      <li><strong>The camera is used only while the scan panel is open.</strong> It stops the moment a code
+          is read, you tap Close, you switch tabs, or you leave the page.</li>
+      <li><strong>Nothing is recorded, uploaded or stored.</strong> Video frames are read in your browser to
+          find a barcode and then discarded. No photo or video is saved to your device, sent to us, or sent
+          to anyone else.</li>
+      <li><strong>We never receive your camera feed.</strong> There is no server involved in scanning. Only
+          the tracking number that comes out of the barcode is used - exactly as if you had typed it.</li>
+      <li><strong>You stay in control.</strong> Refusing the camera permission leaves the site fully
+          working. You can withdraw permission at any time in your browser settings, and the scanner will
+          simply stop working.</li>
+    </ul>
+    <p>To read barcodes, some browsers need a decoding library. Chrome and most Android browsers have this
+       built in and download nothing. Safari on iPhone and iPad has no built-in decoder, so in that case
+       your browser fetches the open-source ZXing library from the jsDelivr content delivery network
+       (cdn.jsdelivr.net) the first time you tap scan. That request tells jsDelivr your IP address and
+       browser type, as any web request does, but carries no tracking number, no camera data and no other
+       information about you. The library then runs inside your browser.</p>
+
+    <h2>The parcel assistant</h2>
+    <p>Some pages offer a chat box where you can ask a question about a parcel in plain English, Telugu or
+       Hindi. When you use it, the text you type is sent to <strong>Sarvam AI</strong> (sarvam.ai), a
+       third-party language model provider, so that it can write the reply.</p>
+    <ul>
+      <li><strong>We send your question and the parcel status</strong> that our own lookup returned - nothing
+          more. The model does not look anything up itself; it only puts our data into words.</li>
+      <li><strong>No account, name or contact details are sent.</strong> Please do not type personal
+          information such as your address or phone number into the chat box - it is not needed to answer
+          a tracking question.</li>
+      <li><strong>We keep a short-lived cache</strong> of recent answers so that a repeated question does
+          not call the service again. It holds the question and the answer, expires within minutes, and is
+          not linked to you.</li>
+      <li><strong>Your chat is not saved</strong> to any account or profile, and we do not use it to build
+          a history of your activity.</li>
+    </ul>
+    <p>Sarvam's own privacy policy applies to what they process on their side. If you would rather not send
+       anything to a third party, simply do not use the chat box - every parcel status is shown on the page
+       without it.</p>
 
     <h2>Third parties we send a tracking number to</h2>
     <p>To show live status, the tracking number you enter is sent to our tracking provider:
@@ -114,7 +157,7 @@
 
     <h2>Contact</h2>
     <p>Privacy questions: <a href="mailto:hsk2020eseller@gmail.com">hsk2020eseller@gmail.com</a></p>
-    <p class="muted">Last updated: 28 October 2026.</p>
+    <p class="muted">Last updated: 3 December 2026.</p>
   </div>
 </main>
 

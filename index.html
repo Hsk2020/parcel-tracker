@@ -199,6 +199,7 @@
     padding:0 16px;text-shadow:0 1px 3px rgba(0,0,0,.8)}
   .scanclose{position:absolute;right:10px;top:10px;background:rgba(0,0,0,.6);color:#fff;border:0;
     border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:600}
+  .upd.src{opacity:.72;font-size:12px}
   .advice{margin:10px 0 0;padding:11px 13px;border-radius:12px;font-size:13.5px;line-height:1.5}
   .advice.warn{background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12}
   .advice.ok{background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d}
@@ -618,7 +619,7 @@ async function lookupLive(num, det){
     if(j && (j.status||j.courier)) return {
       number:num, courier:j.courier||"", status:j.status||"", delivered:j.delivered?"YES":"",
       lastLocation:j.last_location||"", lastUpdate:j.last_update||"",
-      eta:j.eta||"", trackUrl:j.track_url||"", events:j.events||[], source:"live"
+      eta:j.eta||"", pin:j.destination_pincode||j.pincode||"", trackUrl:j.track_url||"", events:j.events||[], source:j.source||"live"
     };
   }catch(e){ return {__failed:"network"}; }   // offline, CORS, timeout
   return null;
@@ -783,6 +784,12 @@ function courierLabel(v){
 }
 
 /* Turn "2026-11-01T16:20:23+00:00" into "01 Nov 2026, 9:50 pm". */
+function fmtDate(v){
+  const d = new Date(v);
+  if (isNaN(d.getTime())) return String(v);
+  return d.toLocaleDateString("en-IN", {day:"2-digit", month:"short", year:"numeric"});
+}
+
 function fmtWhen(v){
   const raw=String(v||"").trim();
   if(!raw) return "";
@@ -795,6 +802,61 @@ function fmtWhen(v){
   return d.toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",
                                   hour:"numeric",minute:"2-digit"});
 }
+
+  /* ---- transit age + a clearly-labelled route estimate ----
+     Facts first: how long the parcel has actually been moving. The
+     range below is our own guide for a route from Visakhapatnam, not
+     a courier promise, and the UI always says so. */
+  function sourceLine(p){
+  const map = {
+    shadowfax: "Live from Shadowfax's own system",
+    dtdc: "Live from DTDC's own system",
+    aftership: "Live via AfterShip",
+    trackingmore: "Live via TrackingMore",
+    manual: "No live data - open the courier site"
+  };
+  return map[String(p.source || "").toLowerCase()] || "";
+}
+
+function transitDays(p){
+    let first = null;
+    (p.events || []).forEach(e => {
+      const t = Date.parse(e.date || "");
+      if (!isNaN(t) && (first === null || t < first)) first = t;
+    });
+    if (first === null && p.addedAt) first = p.addedAt;
+    if (first === null) return null;
+    const days = Math.floor((Date.now() - first) / 86400000);
+    return { days: Math.max(days, 0), since: first };
+  }
+
+  function routeRange(pin){
+    const p3 = String(pin || "").slice(0, 3);
+    if (!p3) return null;
+    // Same state (Andhra Pradesh 500-539), nearby states, then rest of India.
+    if (/^5[0-3]/.test(p3)) return [2, 4];          // AP + Telangana
+    if (/^(56|57|58|59|60|61|62|63|64|67|68|69|75|76)/.test(p3)) return [3, 5];
+    return [4, 7];
+  }
+
+  function transitLine(p){
+    if (p.delivered) return "";
+    if (String(p.source || "").toLowerCase() === "manual") return "";
+    const t = transitDays(p);
+    if (!t) return "";
+    if (t.days === 0) return "First scan today";
+    let out = "In transit for " + (t.days === 1 ? "1 day" : t.days + " days");
+    const r = routeRange(p.pin);
+    if (r){
+      const [lo, hi] = r;
+      out += " &middot; usually " + lo + "&ndash;" + hi + " days on this route";
+      if (t.days > hi) out += " &middot; taking longer than usual";
+      out += ' <span style="opacity:.7">(our guide, not the courier&rsquo;s promise)</span>';
+    } else if (t.days > 7){
+      out += " &middot; longer than a normal domestic delivery";
+    }
+    return out;
+  }
 
 function showDetail(num){
   const p=saved.find(x=>x.number===num);
@@ -813,7 +875,9 @@ function showDetail(num){
         <span class="badge ${cls}"><span class="dot"></span>${esc(st)}</span>
       </div>
       ${p.lastUpdate?`<div class="upd">Updated ${esc(fmtWhen(p.lastUpdate))}${p.lastLocation?" &middot; "+esc(p.lastLocation):""}</div>`:""}
-      ${p.eta?`<div class="upd">Expected delivery ${esc(fmtWhen(p.eta))}</div>`:""}
+      ${sourceLine(p)?`<div class="upd src">${sourceLine(p)}</div>`:""}
+      ${p.eta?`<div class="upd">Expected delivery ${esc(fmtDate(p.eta))}</div>`:""}
+      ${(!p.eta && !p.delivered && transitLine(p))?`<div class="upd">${transitLine(p)}</div>`:""}
       ${p.mobile?`<div class="upd">Mobile for APSRTC lookup: ${esc(p.mobile)}</div>`:""}
       <div class="actions">
         ${p.trackUrl?`<a href="${esc(p.trackUrl)}" target="_blank" rel="noopener">Track on courier site</a>`:""}
@@ -975,13 +1039,35 @@ async function boot(){
   const SCAN_FORMATS = ["code_128","code_39","code_93","codabar","ean_13","ean_8",
                         "itf","qr_code","data_matrix","pdf417","upc_a","upc_e"];
 
-  function scanSupported(){
-    return "BarcodeDetector" in window && navigator.mediaDevices && navigator.mediaDevices.getUserMedia;
+  let zxReader = null, zxControls = null;
+  const ZX_URL = "https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js";
+
+  function hasCamera(){
+    return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  }
+  function hasNative(){
+    return "BarcodeDetector" in window;
+  }
+  /* ZXing is only fetched when the browser lacks the native decoder -
+     iPhone/Safari. Android Chrome never downloads it. */
+  function loadZXing(){
+    if (window.ZXing) return Promise.resolve(true);
+    return new Promise(resolve => {
+      const t = setTimeout(() => resolve(false), 12000);
+      const sc = document.createElement("script");
+      sc.src = ZX_URL;
+      sc.async = true;
+      sc.onload = () => { clearTimeout(t); resolve(!!window.ZXing); };
+      sc.onerror = () => { clearTimeout(t); resolve(false); };
+      document.head.appendChild(sc);
+    });
   }
 
   async function stopScan(){
     scanStop = true;
     if (scanTimer){ clearTimeout(scanTimer); scanTimer = null; }
+    if (zxControls){ try { zxControls.stop(); } catch(e){} zxControls = null; }
+    if (zxReader){ try { zxReader.reset(); } catch(e){} zxReader = null; }
     if (scanStream){ scanStream.getTracks().forEach(t=>t.stop()); scanStream = null; }
     scanVideo.srcObject = null;
     scanWrap.classList.add("hidden");
@@ -1014,11 +1100,24 @@ async function boot(){
   scanBtn.onclick = async () => {
     if (scanStream){ await stopScan(); return; }
 
-    if (!scanSupported()){
+    if (!hasCamera()){
       scanNote.className = "note warn";
-      scanNote.textContent = "This browser cannot scan barcodes. On iPhone use Safari's camera app, " +
-        "or type the number. Scanning works in Chrome on Android and most desktop browsers.";
+      scanNote.textContent = "This browser cannot open the camera. Please type the tracking number.";
       return;
+    }
+
+    const native = hasNative();
+    if (!native){
+      scanNote.className = "note";
+      scanNote.textContent = "Loading the scanner for this browser - one moment...";
+      const ok = await loadZXing();
+      if (!ok){
+        scanNote.className = "note warn";
+        scanNote.textContent = "Could not load the scanner (no internet, or a blocker). " +
+          "Please type the tracking number.";
+        return;
+      }
+      scanNote.textContent = "";
     }
 
     scanWrap.classList.remove("hidden");
@@ -1042,32 +1141,51 @@ async function boot(){
     scanVideo.srcObject = scanStream;
     try { await scanVideo.play(); } catch(e){}
 
-    let detector;
-    try {
-      const fmts = ("BarcodeDetector" in window && BarcodeDetector.getSupportedFormats)
-        ? (await BarcodeDetector.getSupportedFormats()).filter(f=>SCAN_FORMATS.includes(f))
-        : SCAN_FORMATS;
-      detector = new BarcodeDetector({ formats: fmts.length ? fmts : undefined });
-    } catch(e){
-      await stopScan();
-      scanNote.className = "note warn";
-      scanNote.textContent = "Barcode detection is not available in this browser. Please type the number.";
+    scanHint.textContent = "Point the camera at the barcode on the label";
+
+    if (native){
+      let detector;
+      try {
+        const fmts = BarcodeDetector.getSupportedFormats
+          ? (await BarcodeDetector.getSupportedFormats()).filter(f=>SCAN_FORMATS.includes(f))
+          : SCAN_FORMATS;
+        detector = new BarcodeDetector({ formats: fmts.length ? fmts : undefined });
+      } catch(e){
+        await stopScan();
+        scanNote.className = "note warn";
+        scanNote.textContent = "Barcode detection is not available in this browser. Please type the number.";
+        return;
+      }
+      const tick = async () => {
+        if (scanStop) return;
+        try {
+          const codes = await detector.detect(scanVideo);
+          if (codes && codes.length){
+            const val = codes.map(c=>c.rawValue).find(Boolean);
+            if (val){ acceptScan(val); return; }
+          }
+        } catch(e){ /* frame not ready - keep trying */ }
+        scanTimer = setTimeout(tick, 220);
+      };
+      tick();
       return;
     }
 
-    scanHint.textContent = "Point the camera at the barcode on the label";
-    const tick = async () => {
-      if (scanStop) return;
-      try {
-        const codes = await detector.detect(scanVideo);
-        if (codes && codes.length){
-          const val = codes.map(c=>c.rawValue).find(Boolean);
-          if (val){ acceptScan(val); return; }
+    /* Safari / iPhone path - ZXing reads frames from the same video element. */
+    try {
+      zxReader = new ZXing.BrowserMultiFormatReader();
+      zxControls = await zxReader.decodeFromVideoElement(scanVideo, (result) => {
+        if (result && !scanStop){
+          const txt = result.getText ? result.getText() : String(result.text || "");
+          if (txt) acceptScan(txt);
         }
-      } catch(e){ /* frame not ready - keep trying */ }
-      scanTimer = setTimeout(tick, 220);
-    };
-    tick();
+      });
+    } catch(e){
+      await stopScan();
+      scanNote.className = "note warn";
+      scanNote.textContent = "Could not start the scanner on this device. Please type the tracking number.";
+      return;
+    }
   };
 
   document.getElementById("scanClose").onclick = stopScan;
