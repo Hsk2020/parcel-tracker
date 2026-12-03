@@ -1,0 +1,47 @@
+Barcode scanner for the tracker
+===============================
+
+UPLOAD
+1. https://github.com/Hsk2020/parcel-tracker/upload/main
+2. Drag in index.html and sw.js
+3. Commit changes
+4. Wait about a minute
+
+HOW IT WORKS
+------------
+A small scan icon now sits next to the Track button. Tap it:
+
+- The camera opens in the page (rear camera on a phone).
+- Hold the parcel label inside the white frame.
+- When the barcode is read, the camera closes by itself, the number
+  drops into the box, the courier is detected, and the phone buzzes.
+- Tap Track.
+
+It reads Code 128, Code 39, Code 93, Codabar, EAN-13, EAN-8, ITF,
+QR, Data Matrix, PDF417 and UPC. Shadowfax, Delhivery and most Indian
+courier labels use Code 128, so that is covered.
+
+It also cleans up what it reads: brackets, "AWB:" prefixes and stray
+spaces are stripped, so "[SF45243078605]" or "sf 4524 307865"
+still become SF45243078605.
+
+WHERE IT WORKS
+--------------
+Chrome on Android  - works, rear camera.
+Chrome on Windows  - works on most versions.
+Firefox on Android - usually works.
+iPhone / Safari    - NOT supported. The button shows a message telling
+                     the user to type the number or use the camera app.
+                     Apple has not implemented the barcode API in Safari.
+
+If the browser cannot scan, the button explains that and nothing
+breaks - typing still works exactly as before.
+
+PRIVACY
+-------
+The camera feed never leaves the phone. There is no upload, no
+recording and no server call. Decoding happens in the browser.
+The camera stops when you close the panel, scan successfully, switch
+tabs or leave the page.
+
+Service worker bumped to v12.

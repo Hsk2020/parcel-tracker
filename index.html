@@ -190,6 +190,15 @@
   .fmt-table th,.fmt-table td{border:1px solid #dde4e7;padding:7px 9px;text-align:left}
   .fmt-table th{background:#f0f5f3;font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:#5b6572}
   .fmt-table td:nth-child(2),.fmt-table td:nth-child(3){font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+  .scanbtn{flex:0 0 auto;padding:0 12px;display:inline-flex;align-items:center;justify-content:center}
+  .scanwrap{position:relative;margin:10px 0 0;border-radius:14px;overflow:hidden;background:#000}
+  .scanwrap video{width:100%;max-height:56vh;object-fit:cover;display:block}
+  .scanframe{position:absolute;left:8%;right:8%;top:50%;height:26%;transform:translateY(-50%);
+    border:2px solid rgba(255,255,255,.9);border-radius:10px;box-shadow:0 0 0 9999px rgba(0,0,0,.35)}
+  .scanhint{position:absolute;left:0;right:0;bottom:52px;text-align:center;color:#fff;font-size:12.5px;
+    padding:0 16px;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+  .scanclose{position:absolute;right:10px;top:10px;background:rgba(0,0,0,.6);color:#fff;border:0;
+    border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:600}
   .advice{margin:10px 0 0;padding:11px 13px;border-radius:12px;font-size:13.5px;line-height:1.5}
   .advice.warn{background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12}
   .advice.ok{background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d}
@@ -293,7 +302,20 @@
         <input id="mobileInput" type="tel" inputmode="numeric" maxlength="10"
                placeholder="Sender/receiver mobile (APSRTC)" aria-label="Mobile number" hidden>
         <button class="btn" type="submit">Track</button>
+        <button class="btn scanbtn" type="button" id="scanBtn" aria-label="Scan barcode">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/>
+            <path d="M7 8v8M11 8v8M15 8v8"/>
+          </svg>
+        </button>
       </form>
+      <div id="scanWrap" class="scanwrap hidden">
+        <video id="scanVideo" playsinline muted></video>
+        <div class="scanframe"></div>
+        <div class="scanhint" id="scanHint">Point the camera at the barcode on the label</div>
+        <button type="button" class="scanclose" id="scanClose">Close</button>
+      </div>
       <p class="note" id="detectNote"></p>
     </div>
 
@@ -942,6 +964,116 @@ async function boot(){
   }
 
   const numInput=document.getElementById("numInput");
+  /* ---------------- barcode scanner ---------------- */
+  const scanBtn = document.getElementById("scanBtn");
+  const scanWrap = document.getElementById("scanWrap");
+  const scanVideo = document.getElementById("scanVideo");
+  const scanNote = document.getElementById("detectNote");
+  const scanHint = document.getElementById("scanHint");
+  let scanStream = null, scanTimer = null, scanStop = false;
+
+  const SCAN_FORMATS = ["code_128","code_39","code_93","codabar","ean_13","ean_8",
+                        "itf","qr_code","data_matrix","pdf417","upc_a","upc_e"];
+
+  function scanSupported(){
+    return "BarcodeDetector" in window && navigator.mediaDevices && navigator.mediaDevices.getUserMedia;
+  }
+
+  async function stopScan(){
+    scanStop = true;
+    if (scanTimer){ clearTimeout(scanTimer); scanTimer = null; }
+    if (scanStream){ scanStream.getTracks().forEach(t=>t.stop()); scanStream = null; }
+    scanVideo.srcObject = null;
+    scanWrap.classList.add("hidden");
+    scanBtn.classList.remove("on");
+  }
+
+  function cleanScanned(raw){
+    // Courier barcodes are sometimes wrapped in brackets or carry a prefix/suffix.
+    let v = String(raw || "").toUpperCase().replace(/\s+/g, "");
+    v = v.replace(/^[^A-Z0-9]+|[^A-Z0-9]+$/g, "");
+    const m = v.match(/(?:SF|AWB|CN|LR|DKT)[A-Z0-9]{6,}/);
+    if (m) return m[0];
+    const m2 = v.match(/[A-Z0-9]{8,}/);
+    return m2 ? m2[0] : v;
+  }
+
+  function acceptScan(text){
+    const tn = cleanScanned(text);
+    if (!tn) return;
+    if (navigator.vibrate) { try { navigator.vibrate(45); } catch(e){} }
+    numInput.value = tn;
+    numInput.dispatchEvent(new Event("input"));
+    stopScan();
+    const d = detectCarrier(tn);
+    scanNote.className = "note";
+    scanNote.textContent = "Scanned " + tn + (d ? " - detected " + d.name + ". Tap Track." : ". Tap Track.");
+    if (d) { try { document.getElementById("courierSelect").value = d.name; } catch(e){} }
+  }
+
+  scanBtn.onclick = async () => {
+    if (scanStream){ await stopScan(); return; }
+
+    if (!scanSupported()){
+      scanNote.className = "note warn";
+      scanNote.textContent = "This browser cannot scan barcodes. On iPhone use Safari's camera app, " +
+        "or type the number. Scanning works in Chrome on Android and most desktop browsers.";
+      return;
+    }
+
+    scanWrap.classList.remove("hidden");
+    scanBtn.classList.add("on");
+    scanHint.textContent = "Starting camera...";
+    scanStop = false;
+
+    try {
+      scanStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 } }, audio: false
+      });
+    } catch (e){
+      await stopScan();
+      scanNote.className = "note warn";
+      scanNote.textContent = (e && e.name === "NotAllowedError")
+        ? "Camera permission was refused. Allow camera access in your browser settings, then try again."
+        : "Could not open the camera on this device. Type the tracking number instead.";
+      return;
+    }
+
+    scanVideo.srcObject = scanStream;
+    try { await scanVideo.play(); } catch(e){}
+
+    let detector;
+    try {
+      const fmts = ("BarcodeDetector" in window && BarcodeDetector.getSupportedFormats)
+        ? (await BarcodeDetector.getSupportedFormats()).filter(f=>SCAN_FORMATS.includes(f))
+        : SCAN_FORMATS;
+      detector = new BarcodeDetector({ formats: fmts.length ? fmts : undefined });
+    } catch(e){
+      await stopScan();
+      scanNote.className = "note warn";
+      scanNote.textContent = "Barcode detection is not available in this browser. Please type the number.";
+      return;
+    }
+
+    scanHint.textContent = "Point the camera at the barcode on the label";
+    const tick = async () => {
+      if (scanStop) return;
+      try {
+        const codes = await detector.detect(scanVideo);
+        if (codes && codes.length){
+          const val = codes.map(c=>c.rawValue).find(Boolean);
+          if (val){ acceptScan(val); return; }
+        }
+      } catch(e){ /* frame not ready - keep trying */ }
+      scanTimer = setTimeout(tick, 220);
+    };
+    tick();
+  };
+
+  document.getElementById("scanClose").onclick = stopScan;
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stopScan(); });
+  window.addEventListener("pagehide", stopScan);
+
   numInput.addEventListener("input",()=>{
     const d=detectCarrier(numInput.value);
     const note=document.getElementById("detectNote");
