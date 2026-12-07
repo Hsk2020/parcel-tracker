@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 120" role="img" aria-label="Hrudai Store — hsk2020.in">
+  <rect width="260" height="120" rx="18" fill="#8a2b12"/>
+  <rect x="6" y="6" width="248" height="108" rx="14" fill="none" stroke="#f0c94b" stroke-width="2.5"/>
+  <g fill="none" stroke="#f0c94b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M46 74 V44 h30 v30 Z"/>
+    <path d="M46 54 h30"/>
+    <path d="M54 74 V62 h14 v12"/>
+  </g>
+  <text x="94" y="56" font-family="Georgia, 'Noto Serif', serif" font-size="30" font-weight="700" fill="#f6e3c0">Hrudai</text>
+  <text x="94" y="88" font-family="Helvetica, Arial, sans-serif" font-size="22" letter-spacing="1" fill="#f0c94b">hsk2020.in</text>
+</svg>

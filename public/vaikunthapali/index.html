@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>వైకుంఠపాళి · Vaikunthapali</title>
+<meta name="description" content="Vaikunthapali — the 132-square Telugu game of liberation, played online with friends.">
+<meta name="theme-color" content="#2b2a6b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Vaikunthapali">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/style.css?v=11">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%232b2a6b'/><text x='16' y='23' font-size='18' text-anchor='middle' fill='%23e8c25a'>వై</text></svg>">
+</head>
+<body>
+
+<header class="top">
+  <a class="backlink" href="/" title="HSK Games">HSK <span>Games</span></a>
+  <div class="brand">
+    <h1>Vaikunthapali</h1>
+    <p data-i18n="subtitle">Vaikunthapali · the 132-square journey to the Virat form</p>
+  </div>
+  <button id="soundBtn" class="ghost sound" type="button" aria-pressed="true" title="Sound">
+    <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+      <path class="spk" d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>
+      <path class="wave" d="M16 8.5a4.5 4.5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      <path class="wave" d="M18.6 6a8 8 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      <path class="slash" d="M3 3l18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+  </button>
+  <button id="installBtn" class="ghost install" type="button" hidden data-i18n="install">Install</button>
+  <div class="langs">
+    <label class="sr" for="langSel" data-i18n="pickLang">Language</label>
+    <select id="langSel" aria-label="Language"></select>
+  </div>
+  <div class="roomchip" id="roomchip" hidden>
+    <span class="lbl" data-i18n="room">Room</span>
+    <strong id="roomcode">····</strong>
+    <button id="shareBtn" class="ghost" type="button" data-i18n="copyLink">Copy link</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="boardcol">
+
+    <div class="boardbar">
+      <a class="sponsor-link" href="https://hsk2020.in/?utm_source=hskgames&utm_medium=web&utm_campaign=board"
+         target="_blank" rel="noopener">
+        <img class="sponsor" src="/vaikunthapali/sponsor-store.svg"
+             alt="Hrudai Store — hsk2020.in" width="120" height="55" loading="lazy">
+      </a>
+      <div class="boardbar-title">Vaikunthapali<span>వైకుంఠపాళి · 132 squares</span></div>
+      <a class="sponsor-link" href="https://hskparcel.in/?utm_source=hskgames&utm_medium=web&utm_campaign=board"
+         target="_blank" rel="noopener">
+        <img class="sponsor" src="/vaikunthapali/sponsor-parcel.svg"
+             alt="HSK Parcel Tracker — hskparcel.in" width="120" height="55" loading="lazy">
+      </a>
+    </div>
+    <div class="boardscroll">
+      <svg id="board" viewBox="0 0 1200 1240" role="img" aria-label="Vaikunthapali board, 132 squares"></svg>
+    </div>
+    <p class="legend">
+      <span><i class="k-ladder"></i> <span data-i18n="legendLadder">ladder foot</span></span>
+      <span><i class="k-snake"></i> <span data-i18n="legendSnake">snake head</span></span>
+      <span><i class="k-loka"></i> <span data-i18n="legendLoka">loka</span></span>
+      <span><i class="k-virtue"></i> <span data-i18n="legendVirtue">virtue</span></span>
+      <span><i class="k-vice"></i> <span data-i18n="legendVice">vice</span></span>
+      <span class="tapnote" data-i18n="tapHint">Tap any square to read it.</span>
+      <span class="only-mobile" data-i18n="swipeHint">Swipe the board sideways to see all twelve columns.</span>
+    </p>
+
+    <a class="promo" href="https://hsk2020.in/?utm_source=hskgames&amp;utm_medium=web&amp;utm_campaign=vaikunthapali" target="_blank" rel="noopener">
+      <span class="promo-kicker" data-i18n="promoKicker">From Hrudai Store</span>
+      <strong data-i18n="promoTitle">Packing materials, household goods and gadgets</strong>
+      <span class="promo-go" data-i18n="open">Open</span>
+    </a>
+
+    <div class="adslot" id="adslot" hidden>
+      <ins class="adsbygoogle" style="display:block" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <div class="players" id="players"></div>
+
+    <div class="dicebox">
+      <button id="rollBtn" class="roll" type="button" disabled>
+        <span class="throwvis">
+          <span class="shells" id="shells"></span>
+          <span class="gavvu" id="gavvu">–</span>
+        </span>
+        <span class="rolllbl" id="rolllbl">Waiting…</span>
+      </button>
+      <p class="hint" id="turnhint">Create or join a room to begin.</p>
+    </div>
+
+    <div class="logbox">
+      <h2 data-i18n="journey">Journey</h2>
+      <ol id="log" class="log"></ol>
+    </div>
+
+    <div class="hostrow">
+      <button id="startBtn" class="primary" type="button" hidden data-i18n="start">Start the game</button>
+      <button id="againBtn" class="ghost" type="button" hidden data-i18n="again">Play again</button>
+      <button id="aboutBtn" class="ghost" type="button" data-i18n="about">About the board</button>
+    </div>
+  </aside>
+</main>
+
+<footer class="foot">
+  <span>Vaikunthapali · v8 · 2026-12-07</span>
+  <span>Board after the Mohan Publications Telugu పటం. Played with shells; no money changes hands.</span>
+  <span class="footlinks">
+    <a href="https://hsk2020.in/?utm_source=hskgames&amp;utm_medium=web" target="_blank" rel="noopener">hsk2020.in</a>
+    <a href="https://hskparcel.in/?utm_source=hskgames&amp;utm_medium=web" target="_blank" rel="noopener">hskparcel.in</a>
+    <a href="/privacy/">Privacy</a>
+  </span>
+</footer>
+
+<!-- lobby -->
+<div class="modal" id="lobby" hidden>
+  <div class="card">
+    <h2 id="lobbyTitle">Take a seat</h2>
+    <p class="goal">Climb to 132, turn back, and land exactly on the Virat square to win.</p>
+    <p class="sub" id="lobbySub">Two to four players. The link carries the room code, so friends can join from anywhere.</p>
+    <label><span data-i18n="yourName">Your name</span>
+      <input id="nameInput" maxlength="18" autocomplete="nickname" placeholder="e.g. Anjali">
+    </label>
+    <div id="inviteNote" class="invitenote" hidden></div>
+    <label><span data-i18n="roomCode">Room code</span>
+      <input id="codeInput" maxlength="4" autocapitalize="characters" placeholder="ABCD" class="code">
+    </label>
+    <div class="row">
+      <button id="joinBtn" class="primary" type="button" data-i18n="join">Join</button>
+    </div>
+    <div class="or" id="orCreate"><span>or start your own game</span></div>
+    <div id="createBlock">
+      <div class="throwpick">
+        <span>Solo</span>
+        <label><input type="checkbox" id="vsBot"> Play against the computer</label>
+      </div>
+      <div class="throwpick">
+        <span data-i18n="throwWith">Throw with</span>
+        <label><input type="radio" name="tt" value="shells" checked> <span data-i18n="shells">six cowries</span></label>
+        <label><input type="radio" name="tt" value="die"> <span data-i18n="die">one die</span></label>
+      </div>
+      <div class="row">
+        <button id="createBtn" class="primary" type="button" data-i18n="createRoom">Create a room</button>
+      </div>
+    </div>
+    <p class="err" id="lobbyErr" role="alert"></p>
+  </div>
+</div>
+
+<!-- about -->
+<div class="modal" id="about" hidden>
+  <div class="card wide">
+    <h2 data-i18n="aboutTitle">About this board</h2>
+    <div data-lang-block="en">
+      <p>Vaikunthapali — also <em>పరమపద సోపాన పటం</em>, <em>మోక్షపటం</em>, gyān caupaṛ — is the Indian board
+        game that Snakes and Ladders was cut down from. Every square is a state of being, not a step:
+        <em>సుగుణం</em> good nature, <em>ద్వేషం</em> hatred, <em>చిత్తశుద్ధి</em> purity of heart.</p>
+      <p><strong>The ending is not a race.</strong> You climb to 132, pass into స్వర్గధామం, then turn around and
+        come back down. You only finish by landing <em>exactly</em> on విరాట్ స్వరూపం, the Virat form at the
+        centre. Overshoot and you pace back and forth.</p>
+      <ul class="rules">
+        <li>Throw six cowrie shells (గవ్వలు); each mouth facing up is a step. Ladders lift you and earn another throw.</li>
+        <li>Snake heads swallow you to their tail; 26 → 3 → పాతాళం, 106 → back to 1, 121 → 99.</li>
+        <li>Reach 122 and you are on the path of merit: from there the snakes cannot bite.</li>
+        <li>Tokens begin in పాతాళం, below the numbered earth.</li>
+      </ul>
+    </div>
+    <div data-lang-block="te" hidden>
+      <p>వైకుంఠపాళీ — దీనిని పరమపద సోపాన పటం, మోక్షపటం, జ్ఞాన చౌపర్ అని కూడా అంటారు — ఇది సర్పాలు, నిచ్చెనల
+        ఆటకు మూలం అయిన భారతీయ పటం. ఇందులో ప్రతి గడి ఒక స్థితిని సూచిస్తుంది, అడుగును కాదు: సుగుణం అంటే మంచి
+        స్వభావం, ద్వేషం అంటే ద్వేషం, చిత్తశుద్ధి అంటే స్వచ్ఛమైన హృదయం.</p>
+      <p><strong>దీని ముగింపు పరుగు పందెం కాదు.</strong> మీరు 132 కి చేరి, స్వర్గధామంలోకి ప్రవేశించి, ఆపై వెనక్కి
+        తిరిగి కిందకు వస్తారు. మధ్యలో ఉన్న విరాట్ స్వరూపాన్ని కచ్చితంగా చేరుకోవడమే ముగింపు. అంతకంటే ముందుకు
+        వెళితే అటూ ఇటూ తిరగాల్సి వస్తుంది.</p>
+      <ul class="rules">
+        <li>ఆరు గవ్వలు విసరండి; నోరు పైకి ఉన్న ప్రతి గవ్వ ఒక అడుగు. నిచ్చెనలు పైకి చేర్చి, మరోసారి వేసే అవకాశం ఇస్తాయి.</li>
+        <li>పాము తలలు తోక వరకు మింగుతాయి; 26 → 3 → పాతాళం, 106 → 1, 121 → 99.</li>
+        <li>122 చేరితే పుణ్యమార్గం: అక్కడి నుండి పాములు కాటేయలేవు.</li>
+        <li>ఆటకాయలు సంఖ్యల భూమికి దిగువన, పాతాళంలో మొదలవుతాయి.</li>
+      </ul>
+    </div>
+    <button class="ghost" id="closeAbout" type="button">Close</button>
+  </div>
+</div>
+
+<script src="/board.js?v=2"></script>
+<script src="/i18n.js?v=7"></script>
+<script src="/board-art.js?v=1"></script>
+<script src="/sfx.js?v=1"></script>
+<script src="/app.js?v=10"></script>
+<script src="/ads.js?v=1"></script>
+</body>
+</html>

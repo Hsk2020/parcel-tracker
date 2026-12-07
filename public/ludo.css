@@ -1,0 +1,66 @@
+/* Ludo — board and panel. Sits on top of style.css. */
+.lwrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;
+  padding:18px 22px;align-items:start;max-width:1250px;margin:0 auto}
+
+.lboard{
+  position:relative;width:100%;max-width:640px;aspect-ratio:1/1;
+  display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr);
+  background:#f6edd8;border:3px solid #6b4a22;border-radius:10px;overflow:hidden;
+  box-shadow:0 3px 0 #d9c9a6;
+}
+.lcell{border:1px solid rgba(120,90,50,.18);background:transparent;min-width:0;min-height:0}
+.lcell.blank{background:transparent;border-color:transparent}
+.lcell.ring{background:#fbf6e9}
+.lcell.ring.safe::after{
+  content:"";position:absolute;width:18%;height:18%;border-radius:50%;
+  background:rgba(90,60,30,.28);
+}
+.lcell.ring.safe{position:relative;display:flex;align-items:center;justify-content:center}
+.lcell.start.red{background:#f6d8c9}
+.lcell.start.green{background:#d6ead9}
+.lcell.start.yellow{background:#f6e9bf}
+.lcell.start.blue{background:#d5d4ef}
+.lcell.home.red{background:#eab79f}
+.lcell.home.green{background:#a9d3b0}
+.lcell.home.yellow{background:#ecd489}
+.lcell.home.blue{background:#b3b1e0}
+.lcell.yard{background:transparent;border-color:transparent}
+.lcell.centre{background:#2b2a6b;border-color:#2b2a6b}
+
+.lblock{position:absolute;border-radius:10px;border:2px solid rgba(0,0,0,.12)}
+.lblock.red{background:rgba(194,65,12,.16)}
+.lblock.green{background:rgba(31,107,58,.16)}
+.lblock.yellow{background:rgba(201,162,39,.20)}
+.lblock.blue{background:rgba(43,42,107,.14)}
+
+.ltokens{position:absolute;inset:0;pointer-events:none}
+.ltok{
+  position:absolute;width:4.2%;height:4.2%;border-radius:50%;
+  transform:translate(-50%,-50%);
+  box-shadow:0 0 0 2px rgba(255,255,255,.85), 0 2px 4px rgba(0,0,0,.3);
+  pointer-events:auto;
+}
+.ltok.mine{box-shadow:0 0 0 2px #fff, 0 0 0 4px rgba(201,162,39,.9), 0 2px 6px rgba(0,0,0,.35)}
+.ltok.can{cursor:pointer;animation:pulse 1.1s infinite}
+@keyframes pulse{ 0%,100%{transform:translate(-50%,-50%) scale(1)} 50%{transform:translate(-50%,-50%) scale(1.18)} }
+
+.lstatus{font-size:17px;font-weight:700;color:#2b2a6b;min-height:1.4em;
+  font-family:-apple-system,"Segoe UI",Roboto,sans-serif}
+.ldice{
+  margin-top:8px;width:100%;border:none;border-radius:12px;padding:14px 10px;
+  background:#b3421b;color:#fff;display:flex;align-items:center;justify-content:center;gap:12px;
+  font-family:inherit;transition:transform .08s,background .2s;
+}
+.ldice:disabled{background:#c9b58c;color:#6b5b48}
+.ldice:not(:disabled):hover{background:#9c3714}
+.ldice .pip{font-size:30px;font-weight:800;line-height:1;min-width:36px;text-align:center;
+  background:rgba(255,255,255,.18);border-radius:9px;padding:2px 8px}
+.ldice .dlbl{font-size:15px;font-weight:600}
+.chint{font-size:13px;color:#6b5b48;margin:10px 2px 0;min-height:1.2em;
+  font-family:-apple-system,"Segoe UI",Roboto,sans-serif}
+
+@media (max-width:1000px){
+  .lwrap{grid-template-columns:1fr;padding:12px}
+  .lboard{max-width:none}
+  .panel{order:2}
+}

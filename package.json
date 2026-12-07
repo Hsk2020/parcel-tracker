@@ -1,0 +1,14 @@
+{
+  "name": "vaikunthapali-online",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HSK Games - traditional Indian board games: Vaikunthapali and Chaturanga, online with friends",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/rules.test.js && node test/server.test.js && node test/chess.test.js && node test/draws.test.js && node test/chess-server.test.js && node test/draws-server.test.js && node test/bots.test.js && node test/undo.test.js && node test/ludo.test.js && node test/ludo-server.test.js && node test/offline.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

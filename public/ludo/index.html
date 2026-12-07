@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>లూడో · Ludo — HSK Games</title>
+<meta name="description" content="Ludo, played online with two or four players, or against the computer.">
+<meta name="theme-color" content="#2b2a6b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ludo">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/style.css?v=11">
+<link rel="stylesheet" href="/ludo.css?v=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%232b2a6b'/><circle cx='16' cy='16' r='7' fill='%23e8c25a'/></svg>">
+</head>
+<body>
+
+<header class="top">
+  <a class="backlink" href="/" title="HSK Games">HSK <span>Games</span></a>
+  <div class="brand">
+    <h1>Ludo <span>లూడో</span></h1>
+    <p>Two or four players, or the computer</p>
+  </div>
+  <div class="langs">
+    <label class="sr" for="langSel">Language</label>
+    <select id="langSel" aria-label="Language"></select>
+  </div>
+  <div class="roomchip" id="roomchip" hidden>
+    <span class="lbl" id="seatTag">4 players</span>
+    <strong id="roomcode">····</strong>
+    <button id="shareBtn" class="ghost" type="button">Copy link</button>
+  </div>
+</header>
+
+<main class="lwrap">
+  <section class="boardcol">
+    <div class="lboard" id="lboard"></div>
+    <p class="chint" id="lhint">Create or join a room to begin.</p>
+  </section>
+
+  <aside class="panel">
+    <div class="players" id="lplayers"></div>
+
+    <div class="dicebox">
+      <div class="lstatus" id="lstatus">—</div>
+      <button class="ldice" id="diceBtn" type="button" disabled>
+        <span class="pip" id="pip">–</span>
+        <span class="dlbl" id="dlbl">Throw</span>
+      </button>
+      <p class="hint" id="lsub"></p>
+    </div>
+
+    <div class="logbox">
+      <h2>Moves</h2>
+      <ol id="llog" class="log"></ol>
+    </div>
+
+    <div class="hostrow">
+      <button id="startBtn" class="primary" type="button" hidden>Start the game</button>
+      <button id="againBtn" class="ghost" type="button" hidden>Play again</button>
+      <button id="aboutBtn" class="ghost" type="button">How to play</button>
+    </div>
+  </aside>
+</main>
+
+<footer class="foot">
+  <span>HSK Games · v1 · 2026-12-07</span>
+  <span class="footlinks">
+    <a href="https://hsk2020.in/?utm_source=hskgames&amp;utm_medium=web" target="_blank" rel="noopener">hsk2020.in</a>
+    <a href="https://hskparcel.in/?utm_source=hskgames&amp;utm_medium=web" target="_blank" rel="noopener">hskparcel.in</a>
+    <a href="/privacy/">Privacy</a>
+  </span>
+</footer>
+
+<div class="modal" id="lobby" hidden>
+  <div class="card">
+    <h2>Take a seat</h2>
+    <p class="goal">Get all four of your tokens home first. A six brings a token out, and landing on an opponent sends it back to its yard.</p>
+    <p class="sub">Two or four players. The link carries the room code, so friends can join from anywhere.</p>
+    <label>Your name
+      <input id="nameInput" maxlength="18" placeholder="e.g. Anjali">
+    </label>
+    <label>Room code
+      <input id="codeInput" maxlength="4" autocapitalize="characters" class="code" placeholder="ABCD">
+    </label>
+    <div class="row"><button id="joinBtn" class="primary" type="button">Join</button></div>
+    <div class="or" id="orCreate"><span>or start your own game</span></div>
+    <div id="createBlock">
+      <div class="throwpick">
+        <span>Table</span>
+        <label><input type="radio" name="seats" value="2" checked> Two players</label>
+        <label><input type="radio" name="seats" value="4"> Four players</label>
+      </div>
+      <div class="throwpick">
+        <span>Solo</span>
+        <label><input type="checkbox" id="vsBot"> Play against the computer</label>
+      </div>
+      <div class="row"><button id="createBtn" class="primary" type="button">Create a room</button></div>
+    </div>
+    <p class="err" id="lobbyErr" role="alert"></p>
+  </div>
+</div>
+
+<div class="modal" id="about" hidden>
+  <div class="card wide">
+    <h2>How to play</h2>
+    <p>Each player has four tokens in their yard. Throw a six to bring one out onto your start square, then move a token by the number thrown.</p>
+    <ul>
+      <li><b>A six earns another throw.</b> So does taking an opponent's token, and so does bringing one home.</li>
+      <li><b>Landing on an opponent</b> sends that token back to its yard — unless it is standing on one of the eight safe squares, marked with a dot.</li>
+      <li><b>Three sixes in a row</b> and the turn is forfeited.</li>
+      <li><b>Getting home</b> takes the exact number: overshoot your last square and the move is not allowed.</li>
+      <li><b>Winning</b> is bringing all four tokens home before anyone else.</li>
+    </ul>
+    <p class="src">The board is drawn here, square by square: a 52-square ring, four home columns, four yards.</p>
+    <button class="ghost" id="closeAbout" type="button">Close</button>
+  </div>
+</div>
+
+<script src="/ludo.js?v=1"></script>
+<script src="/ludo-app.js?v=2"></script>
+</body>
+</html>

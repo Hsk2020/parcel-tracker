@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>చతురంగం · Chaturanga — HSK Games</title>
+<meta name="description" content="Chaturanga, the Indian ancestor of chess, played online with a friend. Modern or ancient rules.">
+<meta name="theme-color" content="#2b2a6b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chaturanga">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/style.css?v=11">
+<link rel="stylesheet" href="/chess.css?v=3">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%232b2a6b'/><text x='16' y='24' font-size='20' text-anchor='middle' fill='%23e8c25a'>♞</text></svg>">
+</head>
+<body>
+
+<header class="top">
+  <a class="backlink" href="/" title="HSK Games">HSK <span>Games</span></a>
+  <div class="brand">
+    <h1>చతురంగం</h1>
+    <p>Chaturanga · the ancestor of chess</p>
+  </div>
+  <div class="langs">
+    <label class="sr" for="langSel">Language</label>
+    <select id="langSel" aria-label="Language"></select>
+  </div>
+  <div class="roomchip" id="roomchip" hidden>
+    <span class="lbl" id="variantTag">modern</span>
+    <strong id="roomcode">····</strong>
+    <button id="shareBtn" class="ghost" type="button">Copy link</button>
+  </div>
+</header>
+
+<main class="cwrap">
+  <section class="boardcol">
+    <div class="cboard" id="cboard" role="grid" aria-label="Chaturanga board"></div>
+    <div class="trays">
+      <div class="tray">
+        <span class="tlabel" id="trayWLabel">White took</span>
+        <span class="tpieces" id="trayW"></span>
+        <span class="tadv" id="trayWAdv"></span>
+      </div>
+      <div class="tray">
+        <span class="tlabel" id="trayBLabel">Black took</span>
+        <span class="tpieces" id="trayB"></span>
+        <span class="tadv" id="trayBAdv"></span>
+      </div>
+    </div>
+    <p class="chint" id="chint">Create or join a room to begin.</p>
+    <div class="promo" id="promoBar" hidden>
+      <span>Promote to</span>
+      <button data-p="Q">మంత్రి</button>
+      <button data-p="R">రథం</button>
+      <button data-p="B">ఏనుగు</button>
+      <button data-p="N">గుర్రం</button>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <div class="players" id="cplayers"></div>
+    <div class="dicebox">
+      <div class="cstatus" id="cstatus">—</div>
+      <p class="hint" id="csub">Two players, one board.</p>
+    </div>
+    <div class="logbox">
+      <h2>Moves · ఎత్తులు</h2>
+      <ol id="clog" class="log"></ol>
+    </div>
+    <div class="hostrow">
+      <button id="startBtn" class="primary" type="button" hidden>Start the game</button>
+      <button id="undoBtn" class="ghost" type="button" hidden>Undo</button>
+      <button id="offerBtn" class="ghost" type="button" hidden>Offer a draw</button>
+      <button id="acceptBtn" class="primary" type="button" hidden>Accept draw</button>
+      <button id="declineBtn" class="ghost" type="button" hidden>Decline</button>
+      <button id="againBtn" class="ghost" type="button" hidden>Play again</button>
+      <button id="aboutBtn" class="ghost" type="button">About chaturanga</button>
+    </div>
+  </aside>
+</main>
+
+<footer class="foot">
+  <span>HSK Games · v1 · 2026-12-04</span>
+  <span class="footlinks">
+    <a href="https://hsk2020.in/?utm_source=hskgames&amp;utm_medium=web" target="_blank" rel="noopener">hsk2020.in</a>
+    <a href="https://hskparcel.in/?utm_source=hskgames&amp;utm_medium=web" target="_blank" rel="noopener">hskparcel.in</a>
+    <a href="/privacy/">Privacy</a>
+  </span>
+</footer>
+
+<div class="modal" id="lobby" hidden>
+  <div class="card">
+    <h2>Take a seat</h2>
+    <p class="goal">Checkmate the opponent's king — or agree a draw.</p>
+    <p class="sub">Two players. The link carries the room code, so your opponent can join from anywhere.</p>
+    <label>Your name
+      <input id="nameInput" maxlength="18" placeholder="e.g. Anjali">
+    </label>
+    <label>Room code
+      <input id="codeInput" maxlength="4" autocapitalize="characters" class="code" placeholder="ABCD">
+    </label>
+    <div class="row"><button id="joinBtn" class="primary" type="button">Join</button></div>
+    <div class="or" id="orCreate"><span>or start your own game</span></div>
+    <div id="createBlock">
+    <div class="throwpick">
+      <span>Rules</span>
+      <label><input type="radio" name="vt" value="modern" checked> Modern chess</label>
+      <label><input type="radio" name="vt" value="ancient"> Ancient chaturanga</label>
+    </div>
+    <div class="throwpick">
+      <span>Solo</span>
+      <label><input type="checkbox" id="vsBot"> Play against the computer</label>
+    </div>
+    <div class="row"><button id="createBtn" class="primary" type="button">Create a room</button></div>
+    </div>
+    <p class="err" id="lobbyErr" role="alert"></p>
+  </div>
+</div>
+
+<div class="modal" id="about" hidden>
+  <div class="card wide">
+    <h2>About chaturanga</h2>
+    <p>Chaturanga is the game chess grew out of, played in India from about the 6th century. The pieces
+    were a battle line: <b>రాజు</b> the king, <b>మంత్రి</b> the minister, <b>రథం</b> the chariot,
+    <b>గుర్రం</b> the horse, <b>ఏనుగు</b> the elephant, <b>సైనికుడు</b> the soldier.</p>
+    <p><b>Modern rules</b> play exactly like chess today: castling, the two-square first step, en passant,
+    and the minister moves as a queen.</p>
+    <p><b>Ancient rules</b> follow the old board: the elephant moves exactly two squares diagonally and may
+    jump over a piece; the minister moves one square diagonally; soldiers take one step at a time; there
+    is no castling and no en passant.</p>
+    <p class="src">No clocks, no ratings, no accounts. Two players and a board.</p>
+    <button class="ghost" id="closeAbout" type="button">Close</button>
+  </div>
+</div>
+
+<script src="/i18n.js?v=8"></script>
+<script src="/chess.js?v=3"></script>
+<script src="/chess-app.js?v=5"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# ads.txt — Authorized Digital Sellers
+#
+# AdSense asks for this file once your site is approved. Uncomment the line below
+# and replace the publisher ID with yours (it starts with pub-).
+# The last value, f08c47fec0942fa0, is Google's fixed certification ID — keep it as is.
+#
+# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
