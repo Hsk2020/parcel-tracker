@@ -225,7 +225,7 @@
   }
   .tabbar button.active{color:var(--brand)}
   .tabbar svg{width:22px;height:22px}
-  .foot{margin:6px 0 0;padding:18px 16px 88px;text-align:center;font-size:12.5px;
+  .foot{margin:6px 0 0;padding:18px 16px 150px;text-align:center;font-size:12.5px;
         color:var(--muted);line-height:1.9}
   .foot a{color:var(--brand);text-decoration:none;margin:0 5px}
   .foot a:hover{text-decoration:underline}
@@ -625,8 +625,22 @@ async function lookupLive(num, det){
   return null;
 }
 
+/* Courier barcodes often carry extra text after the number - a suffix such as
+   "SID", a batch code, or the AWB repeated. Shadowfax is SF followed by digits,
+   so trim anything after the digits. Without this the Shadowfax direct API
+   rejects the number and the lookup silently falls back to an aggregator. */
+function normaliseNumber(v){
+  let n = String(v || "").replace(/\s+/g, "").trim().toUpperCase();
+  n = n.replace(/^[^A-Z0-9]+|[^A-Z0-9]+$/g, "");
+  const sf = n.match(/^SF(\d{8,})/);
+  if (sf) return "SF" + sf[1];
+  const dtdc = n.match(/^([A-Z]\d{8,})/);
+  if (dtdc) return dtdc[1];
+  return n;
+}
+
 async function trackNumber(numRaw, courierOverride){
-  const num=(numRaw||"").replace(/\s+/g,"").trim().toUpperCase();
+  const num=normaliseNumber(numRaw);
   if(!num){ toast("Enter a tracking number"); return; }
 
   const det = courierOverride && courierOverride!=="Auto-detect"
@@ -1078,7 +1092,9 @@ async function boot(){
     // Courier barcodes are sometimes wrapped in brackets or carry a prefix/suffix.
     let v = String(raw || "").toUpperCase().replace(/\s+/g, "");
     v = v.replace(/^[^A-Z0-9]+|[^A-Z0-9]+$/g, "");
-    const m = v.match(/(?:SF|AWB|CN|LR|DKT)[A-Z0-9]{6,}/);
+    const sf = v.match(/SF(\d{8,})/);
+    if (sf) return "SF" + sf[1];
+    const m = v.match(/(?:AWB|CN|LR|DKT)[A-Z0-9]{6,}/);
     if (m) return m[0];
     const m2 = v.match(/[A-Z0-9]{8,}/);
     return m2 ? m2[0] : v;
